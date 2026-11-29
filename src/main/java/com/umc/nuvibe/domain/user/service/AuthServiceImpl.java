@@ -10,6 +10,7 @@ import com.umc.nuvibe.global.apiPayLoad.error.AuthErrorCode;
 import com.umc.nuvibe.global.apiPayLoad.error.UserErrorCode;
 import com.umc.nuvibe.global.apiPayLoad.exception.BusinessException;
 import com.umc.nuvibe.global.security.jwt.JwtTokenProvider;
+import io.jsonwebtoken.Claims;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -92,6 +93,44 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(()-> new BusinessException(UserErrorCode.USER_NOT_FOUND));
 
         userRepository.delete(user);
+    }
+
+    @Override
+    public void checkCurrentPassword(Long userId, AuthRequest.CheckPasswordReq request) {
+        User user=userRepository.findById(userId)
+                .orElseThrow(()-> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new BusinessException(AuthErrorCode.PASSWORD_UNMATCH_ERROR);
+        }
+    }
+
+    @Override
+    @Transactional
+    public TokenRes reissueToken(String authorizationHeader) {
+        String refreshToken = jwtTokenProvider.extractBearerToken(authorizationHeader);
+
+        jwtTokenProvider.validateToken(refreshToken);
+
+        Long userId = jwtTokenProvider.getUserIdFromToken(refreshToken);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+
+        // DB에 저장된 최신 리프레시 토큰과 같을 때만 재발급 (로그아웃, 재발급된 이전 토큰 차단)
+        if (user.getRefreshToken() == null || !user.getRefreshToken().equals(refreshToken)) {
+            throw new BusinessException(AuthErrorCode.JWT_INVALID_TOKEN);
+        }
+
+        Claims claims = jwtTokenProvider.parseClaims(refreshToken);
+        AuthProvider authProvider = AuthProvider.valueOf(claims.get("AuthProvider", String.class));
+
+        String newAccessToken = jwtTokenProvider.createAccessToken(user, authProvider);
+        String newRefreshToken = jwtTokenProvider.createRefreshToken(user, authProvider);
+
+        user.updateRefreshToken(newRefreshToken);
+
+        return new TokenRes(newAccessToken, newRefreshToken);
     }
 
 

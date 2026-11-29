@@ -34,5 +34,13 @@ public class AuthRequest {
         private String password;
     }
 
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    public static class CheckPasswordReq {
+        @NotBlank
+        private String password;
+    }
+
 
 }

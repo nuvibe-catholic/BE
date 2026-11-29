@@ -12,6 +12,8 @@ public enum UserResultCode implements ResultCode {
     USER_LOGIN_OK(HttpStatus.CREATED,"USER002", "유저 로그인 성공"),
     USER_LOGOUT_OK(HttpStatus.CREATED,"USER003", "유저 로그아웃 성공"),
     USER_WITHDRAW_OK(HttpStatus.CREATED,"USER004", "유저 회원탈퇴 성공"),
+    USER_CURRENT_PASSWORD_CHECK_OK(HttpStatus.OK, "USER010","현재 비밀번호 확인 성공"),
+    USER_TOKEN_REISSUE_OK(HttpStatus.OK,"USER015", "토큰 재발급 성공"),
     ;
 
     private final HttpStatus httpStatus;

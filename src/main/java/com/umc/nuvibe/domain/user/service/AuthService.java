@@ -8,4 +8,7 @@ public interface AuthService {
     TokenRes login(AuthRequest.LoginReq request);
     void logout(Long userId);
     void withdraw(Long userId);
+
+    void checkCurrentPassword(Long userId, AuthRequest.CheckPasswordReq request);
+    TokenRes reissueToken(String authorizationHeader);
 }
