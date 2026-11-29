@@ -50,6 +50,9 @@ dependencies {
 	// firebase (FCM 푸시 알림)
 	implementation 'com.google.firebase:firebase-admin:9.7.0'
 
+	// mail (이메일 인증 코드 발송)
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
+
 	// db
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	testRuntimeOnly 'com.h2database:h2'
