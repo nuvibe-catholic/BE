@@ -48,6 +48,41 @@ public class AuthController {
         return Response.ok(UserResultCode.USER_WITHDRAW_OK, "회원탈퇴가 완료되었습니다. ");
     }
 
+    @PostMapping("/verify-code/send")
+    @Operation(summary = "회원가입 인증 코드 발송", description = "회원가입을 위한 6자리 인증 코드를 이메일로 발송합니다.")
+    public Response<String> sendJoinVerificationCode(@RequestBody @Valid AuthRequest.EmailVerificationReq request) {
+        authService.sendJoinVerificationCode(request.getEmail());
+        return Response.ok(UserResultCode.USER_EMAIL_VERIFICATION_SENT, "인증 코드가 이메일로 발송되었습니다.");
+    }
+
+    @PostMapping("/verify-code/confirm")
+    @Operation(summary = "회원가입 인증 코드 검증", description = "이메일로 받은 6자리 인증 코드를 검증합니다.")
+    public Response<String> verifyJoinCode(@RequestBody @Valid AuthRequest.VerifyCodeReq request) {
+        authService.verifyJoinCode(request.getEmail(), request.getCode());
+        return Response.ok(UserResultCode.USER_EMAIL_VERIFICATION_OK, "이메일 인증이 완료되었습니다.");
+    }
+
+    @PostMapping("/password-reset/send-code")
+    @Operation(summary = "비밀번호 초기화용 인증 코드 발송", description = "비밀번호 재설정을 위한 6자리 인증 코드를 이메일로 발송합니다. ")
+    public Response<String> sendPasswordResetCode(@RequestBody @Valid AuthRequest.EmailVerificationReq request) {
+        authService.sendPasswordResetCode(request.getEmail());
+        return Response.ok(UserResultCode.USER_EMAIL_VERIFICATION_SENT, "비밀번호 재설정 인증 코드가 이메일로 발송되었습니다.");
+    }
+
+    @PostMapping("/password-reset/verify-code")
+    @Operation(summary = "비밀번호 초기화용 인증 코드 검증", description = "비밀번호 재설정 인증 코드를 검증합니다.")
+    public Response<String> verifyPasswordResetCode(@RequestBody @Valid AuthRequest.VerifyCodeReq request) {
+        authService.verifyPasswordResetCode(request);
+        return Response.ok(UserResultCode.USER_EMAIL_VERIFICATION_OK, "인증 코드가 확인되었습니다. 새로운 비밀번호를 입력해주세요.");
+    }
+
+    @PostMapping("/password-reset")
+    @Operation(summary = "비밀번호 초기화", description = "인증된 이메일의 비밀번호를 새로운 비밀번호로 변경합니다. 기존 세션은 모두 무효화됩니다.")
+    public Response<String> resetPassword(@RequestBody @Valid AuthRequest.PasswordResetReq request) {
+        authService.resetPasswordWithCode(request);
+        return Response.ok(UserResultCode.USER_PASSWORD_REISSUE_OK, "비밀번호가 재설정되었습니다. 새로운 비밀번호로 로그인해주세요.");
+    }
+
     @PostMapping("/reissue")
     @Operation(summary = "토큰 재발급", description = "RefreshToken으로 새로운 AccessToken과 RefreshToken을 발급받습니다. 헤더에 bearer + refreshToekn을 담아주세요.")
     public Response<TokenRes> reissueToken(@RequestHeader("Authorization") String authorizationHeader) {

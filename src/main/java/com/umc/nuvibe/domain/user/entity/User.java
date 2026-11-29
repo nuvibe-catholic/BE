@@ -54,6 +54,10 @@ public class User extends BaseEntity {
         this.refreshToken = refreshToken;
     }
 
+    public void updatePassword(String password) {
+        this.password = password;
+    }
+
 
     public static User createLocalUser(String name, String nickName, String email,String password) {
         return User.builder()
