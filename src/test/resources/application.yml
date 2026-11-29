@@ -8,6 +8,9 @@ spring:
     hibernate:
       ddl-auto: create-drop
     open-in-view: false
+  # 실제 발송은 테스트에서 JavaMailSender 를 목으로 대체한다
+  mail:
+    host: localhost
 jwt:
   # 테스트 전용 키
   secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZg==

@@ -8,4 +8,16 @@ public interface AuthService {
     TokenRes login(AuthRequest.LoginReq request);
     void logout(Long userId);
     void withdraw(Long userId);
+
+    // 회원가입 인증
+    void sendJoinVerificationCode(String email);
+    void verifyJoinCode(String email, String code);
+
+    // 비밀번호 초기화
+    void sendPasswordResetCode(String email);
+    void verifyPasswordResetCode(AuthRequest.VerifyCodeReq request);
+    void resetPasswordWithCode(AuthRequest.PasswordResetReq request);
+
+    void checkCurrentPassword(Long userId, AuthRequest.CheckPasswordReq request);
+    TokenRes reissueToken(String authorizationHeader);
 }
