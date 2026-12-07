@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Table(name="users")
@@ -50,12 +52,24 @@ public class User extends BaseEntity {
 
     private String refreshToken;
 
+    // 닉네임 변경 14일 제한 기준
+    private LocalDateTime lastNicknameUpdatedDate;
+
     public void updateRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
 
     public void updatePassword(String password) {
         this.password = password;
+    }
+
+    public void updateNickname(String nickname, LocalDateTime updatedAt) {
+        this.nickname = nickname;
+        this.lastNicknameUpdatedDate = updatedAt;
+    }
+
+    public void updateSetting(UserSetting setting) {
+        this.setting = setting;
     }
 
 
