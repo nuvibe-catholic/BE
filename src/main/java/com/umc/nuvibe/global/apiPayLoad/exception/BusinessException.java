@@ -7,11 +7,22 @@ import org.springframework.http.HttpStatus;
 public class BusinessException extends RuntimeException {
 
     private final ErrorCode errorCode;
+    // 실패 응답 data 에 함께 내려줄 값 (예: 다음 변경 가능일)
+    private final Object data;
 
 
     public BusinessException(ErrorCode errorCode) {
+        this(errorCode, null);
+    }
+
+    public BusinessException(ErrorCode errorCode, Object data) {
         super(errorCode.getMessage());
         this.errorCode = errorCode;
+        this.data = data;
+    }
+
+    public Object getData() {
+        return data;
     }
 
     public ErrorCode getErrorCode() {
